@@ -212,7 +212,18 @@ fn journal_path(directory: &Path) -> PathBuf {
     directory.join("active.samples")
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Runs once before the next active-file read, so a test can stop a
+    /// recording at the exact point a lock-free reader races it.
+    static BEFORE_ACTIVE_READ: std::cell::Cell<Option<fn(&Path)>> = const { std::cell::Cell::new(None) };
+}
+
 fn read_index(directory: &Path) -> Result<Option<ActiveIndex>> {
+    #[cfg(test)]
+    if let Some(hook) = BEFORE_ACTIVE_READ.take() {
+        hook(directory);
+    }
     let bytes = fs::read(active_path(directory))?;
     // Legacy files have a top-level schema field; they are migrated once by the writer.
     let value: serde_json::Value = serde_json::from_slice(&bytes)?;
@@ -270,11 +281,29 @@ fn read_active_unlocked(directory: &Path) -> Result<SavedRun> {
     Ok(run)
 }
 
+/// Lock-free readers can race `stop`, which removes the active file under the
+/// store lock. A missing active file means no recording; other errors remain.
+fn none_if_stopped<T>(result: Result<Option<T>>) -> Result<Option<T>> {
+    match result {
+        Err(error)
+            if error.chain().any(|cause| {
+                cause
+                    .downcast_ref::<std::io::Error>()
+                    .is_some_and(|error| error.kind() == std::io::ErrorKind::NotFound)
+            }) =>
+        {
+            Ok(None)
+        }
+        result => result,
+    }
+}
+
 /// Atomic index reads do not wait for the writer or load historical samples.
 pub fn active_metadata(directory: &Path) -> Result<Option<SavedRun>> {
-    if !active_path(directory).exists() {
-        return Ok(None);
-    }
+    none_if_stopped(read_active_metadata(directory))
+}
+
+fn read_active_metadata(directory: &Path) -> Result<Option<SavedRun>> {
     if let Some(index) = read_index(directory)? {
         return Ok(Some(index.run));
     }
@@ -361,9 +390,10 @@ pub fn active(directory: &Path) -> Result<Option<SavedRun>> {
 }
 
 pub fn active_status(directory: &Path) -> Result<Option<(RunMetadata, RunSummary)>> {
-    if !active_path(directory).exists() {
-        return Ok(None);
-    }
+    none_if_stopped(read_active_status(directory))
+}
+
+fn read_active_status(directory: &Path) -> Result<Option<(RunMetadata, RunSummary)>> {
     if let Some(index) = read_index(directory)? {
         let mut value = summary(&index.run);
         value.samples = index.count;
@@ -987,6 +1017,24 @@ mod tests {
             .samples
             .is_empty());
         assert_eq!(list(&directory).unwrap()[0].samples, 11_421);
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn readers_treat_a_recording_stopped_mid_read_as_stopped() {
+        let directory = temp_dir();
+        let stop_now = |directory: &Path| {
+            stop(directory).unwrap();
+        };
+        start(&directory, &cache(), "first", None, vec![]).unwrap();
+        BEFORE_ACTIVE_READ.set(Some(stop_now));
+        assert!(active_metadata(&directory).unwrap().is_none());
+        start(&directory, &cache(), "second", None, vec![]).unwrap();
+        BEFORE_ACTIVE_READ.set(Some(stop_now));
+        assert!(active_status(&directory).unwrap().is_none());
+        fs::write(active_path(&directory), b"{malformed").unwrap();
+        assert!(active_metadata(&directory).is_err());
+        assert!(active_status(&directory).is_err());
         fs::remove_dir_all(directory).unwrap();
     }
 
