@@ -124,6 +124,7 @@ jobs:
           test -f dist/sentinel/install.sh
           test -f dist/sentinel/simaai-sentinel
           test -f dist/sentinel/simaai-sentinel.service
+          test -f dist/sentinel/LICENSE
           file dist/sentinel/simaai-sentinel
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             expected_version="${GITHUB_REF_NAME#v}"

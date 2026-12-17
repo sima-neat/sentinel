@@ -1,0 +1,374 @@
+{
+  "body": {
+    "modalix_dvt": {
+      "cpu_core_{N}_usage_pct": {
+        "group": "CPU",
+        "unit": "%"
+      },
+      "cpu_load_1": {
+        "group": "CPU",
+        "unit": "load"
+      },
+      "cpu_load_1_pct": {
+        "group": "CPU",
+        "unit": "%"
+      },
+      "cpu_usage_pct": {
+        "group": "CPU",
+        "unit": "%"
+      },
+      "disk_emmc_read_mbps": {
+        "group": "DiskIO",
+        "unit": "MB/s"
+      },
+      "disk_emmc_used_mb": {
+        "group": "Disk",
+        "unit": "MB"
+      },
+      "disk_emmc_used_pct": {
+        "group": "Disk",
+        "unit": "%"
+      },
+      "disk_emmc_write_mbps": {
+        "group": "DiskIO",
+        "unit": "MB/s"
+      },
+      "eth_mdio_temp1": {
+        "group": "Board",
+        "unit": "C"
+      },
+      "ev74_cma_free_mb": {
+        "group": "Memory",
+        "unit": "MB"
+      },
+      "ev74_cma_total_mb": {
+        "group": "Memory",
+        "unit": "MB"
+      },
+      "ev74_cma_used_mb": {
+        "group": "Memory",
+        "unit": "MB"
+      },
+      "ev74_mem_allocated_mb": {
+        "group": "EV74",
+        "unit": "MB"
+      },
+      "linux_mem_used_mb": {
+        "group": "Memory",
+        "unit": "MB"
+      },
+      "linux_mem_used_pct": {
+        "group": "Memory",
+        "unit": "%"
+      },
+      "lm96163_temp1": {
+        "group": "Board",
+        "unit": "C"
+      },
+      "lm96163_temp2": {
+        "group": "Board",
+        "unit": "C"
+      },
+      "mla_mem_allocated_mb": {
+        "group": "MLA",
+        "unit": "MB"
+      },
+      "net_rx_mbps": {
+        "group": "Network",
+        "unit": "MB/s"
+      },
+      "net_tx_mbps": {
+        "group": "Network",
+        "unit": "MB/s"
+      },
+      "network_rx_bytes_per_second": {
+        "group": "Network",
+        "unit": "B/s"
+      },
+      "network_rx_utilization_percent": {
+        "group": "Network",
+        "unit": "%"
+      },
+      "network_tx_bytes_per_second": {
+        "group": "Network",
+        "unit": "B/s"
+      },
+      "network_tx_utilization_percent": {
+        "group": "Network",
+        "unit": "%"
+      },
+      "power_average_watts": {
+        "group": "Power",
+        "unit": "W"
+      },
+      "power_current_watts": {
+        "group": "Power",
+        "unit": "W"
+      },
+      "power_peak_watts": {
+        "group": "Power",
+        "unit": "W"
+      },
+      "power_rail_dvt_pmic_4d_page0_watts": {
+        "group": "PowerRail",
+        "unit": "W"
+      },
+      "rtsn_0": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_1": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_10": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_11": {
+        "group": "APU",
+        "unit": "C"
+      },
+      "rtsn_12": {
+        "group": "CVU",
+        "unit": "C"
+      },
+      "rtsn_13": {
+        "group": "TOP",
+        "unit": "C"
+      },
+      "rtsn_2": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_3": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_4": {
+        "group": "APU",
+        "unit": "C"
+      },
+      "rtsn_5": {
+        "group": "CVU",
+        "unit": "C"
+      },
+      "rtsn_6": {
+        "group": "TOP",
+        "unit": "C"
+      },
+      "rtsn_7": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_8": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_9": {
+        "group": "MLA",
+        "unit": "C"
+      }
+    },
+    "modalix_som": {
+      "cpu_core_{N}_usage_pct": {
+        "group": "CPU",
+        "unit": "%"
+      },
+      "cpu_load_1": {
+        "group": "CPU",
+        "unit": "load"
+      },
+      "cpu_load_1_pct": {
+        "group": "CPU",
+        "unit": "%"
+      },
+      "cpu_usage_pct": {
+        "group": "CPU",
+        "unit": "%"
+      },
+      "disk_emmc_read_mbps": {
+        "group": "DiskIO",
+        "unit": "MB/s"
+      },
+      "disk_emmc_used_mb": {
+        "group": "Disk",
+        "unit": "MB"
+      },
+      "disk_emmc_used_pct": {
+        "group": "Disk",
+        "unit": "%"
+      },
+      "disk_emmc_write_mbps": {
+        "group": "DiskIO",
+        "unit": "MB/s"
+      },
+      "eth_mdio_temp1": {
+        "group": "Board",
+        "unit": "C"
+      },
+      "ev74_cma_free_mb": {
+        "group": "Memory",
+        "unit": "MB"
+      },
+      "ev74_cma_total_mb": {
+        "group": "Memory",
+        "unit": "MB"
+      },
+      "ev74_cma_used_mb": {
+        "group": "Memory",
+        "unit": "MB"
+      },
+      "ev74_mem_allocated_mb": {
+        "group": "EV74",
+        "unit": "MB"
+      },
+      "linux_mem_used_mb": {
+        "group": "Memory",
+        "unit": "MB"
+      },
+      "linux_mem_used_pct": {
+        "group": "Memory",
+        "unit": "%"
+      },
+      "lm96163_temp1": {
+        "group": "Board",
+        "unit": "C"
+      },
+      "lm96163_temp2": {
+        "group": "Board",
+        "unit": "C"
+      },
+      "mla_mem_allocated_mb": {
+        "group": "MLA",
+        "unit": "MB"
+      },
+      "net_rx_mbps": {
+        "group": "Network",
+        "unit": "MB/s"
+      },
+      "net_tx_mbps": {
+        "group": "Network",
+        "unit": "MB/s"
+      },
+      "network_rx_bytes_per_second": {
+        "group": "Network",
+        "unit": "B/s"
+      },
+      "network_rx_utilization_percent": {
+        "group": "Network",
+        "unit": "%"
+      },
+      "network_tx_bytes_per_second": {
+        "group": "Network",
+        "unit": "B/s"
+      },
+      "network_tx_utilization_percent": {
+        "group": "Network",
+        "unit": "%"
+      },
+      "power_average_watts": {
+        "group": "Power",
+        "unit": "W"
+      },
+      "power_current_watts": {
+        "group": "Power",
+        "unit": "W"
+      },
+      "power_peak_watts": {
+        "group": "Power",
+        "unit": "W"
+      },
+      "power_rail_hdmi_watts": {
+        "group": "PowerRail",
+        "unit": "W"
+      },
+      "power_rail_mla_watts": {
+        "group": "PowerRail",
+        "unit": "W"
+      },
+      "power_rail_pcie_eth_watts": {
+        "group": "PowerRail",
+        "unit": "W"
+      },
+      "power_rail_platform_1v8_watts": {
+        "group": "PowerRail",
+        "unit": "W"
+      },
+      "power_rail_platform_3v3_watts": {
+        "group": "PowerRail",
+        "unit": "W"
+      },
+      "power_rail_soc_ddr_vdd2h_watts": {
+        "group": "PowerRail",
+        "unit": "W"
+      },
+      "power_rail_soc_ddr_vdd_watts": {
+        "group": "PowerRail",
+        "unit": "W"
+      },
+      "power_rail_soc_ddr_vddq_watts": {
+        "group": "PowerRail",
+        "unit": "W"
+      },
+      "rtsn_0": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_1": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_10": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_11": {
+        "group": "APU",
+        "unit": "C"
+      },
+      "rtsn_12": {
+        "group": "CVU",
+        "unit": "C"
+      },
+      "rtsn_13": {
+        "group": "TOP",
+        "unit": "C"
+      },
+      "rtsn_2": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_3": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_4": {
+        "group": "APU",
+        "unit": "C"
+      },
+      "rtsn_5": {
+        "group": "CVU",
+        "unit": "C"
+      },
+      "rtsn_6": {
+        "group": "TOP",
+        "unit": "C"
+      },
+      "rtsn_7": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_8": {
+        "group": "MLA",
+        "unit": "C"
+      },
+      "rtsn_9": {
+        "group": "MLA",
+        "unit": "C"
+      }
+    }
+  },
+  "request": "metric definitions",
+  "status": 200
+}

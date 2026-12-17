@@ -1,0 +1,28 @@
+{
+  "body": {
+    "schema": 1,
+    "summary": {
+      "duration_ms": "<number>",
+      "ended_at": null,
+      "energy_joules": null,
+      "id": "<string>",
+      "name": "contract-minimal",
+      "samples": 0,
+      "started_at": "<string>"
+    },
+    "trace": {
+      "ended_at": null,
+      "id": "<string>",
+      "name": "contract-minimal",
+      "note": null,
+      "sample_interval_ms": 2000,
+      "sentinel_version": "0.0.0-contract",
+      "started_at": "<string>",
+      "system": "<object>",
+      "tags": []
+    }
+  },
+  "content_type": "application/json",
+  "request": "GET /v1/traces/active",
+  "status": 200
+}

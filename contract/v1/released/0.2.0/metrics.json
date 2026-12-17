@@ -1,0 +1,50 @@
+{
+  "body": {
+    "metrics": [
+      {
+        "critical": 95.0,
+        "description": "Aggregate Linux CPU utilization.",
+        "group": "CPU",
+        "key": "cpu_usage_pct",
+        "label": "CPU usage",
+        "short": "CPU%",
+        "unit": "%",
+        "warn": 80.0
+      },
+      {
+        "critical": 85.0,
+        "description": "On-die RTSN at the MLA Q0 site.",
+        "group": "MLA",
+        "key": "rtsn_0",
+        "label": "MLA RTSN-0",
+        "short": "MLA-0",
+        "unit": "C",
+        "warn": 70.0
+      },
+      {
+        "critical": null,
+        "description": "Latest total SoM power.",
+        "group": "Power",
+        "key": "power_current_watts",
+        "label": "SoM power",
+        "short": "Power",
+        "unit": "W",
+        "warn": null
+      },
+      {
+        "critical": null,
+        "description": "MLA rail power.",
+        "group": "PowerRail",
+        "key": "power_rail_mla_watts",
+        "label": "MLA rail",
+        "short": "MLA",
+        "unit": "W",
+        "warn": null
+      }
+    ],
+    "schema": 1
+  },
+  "content_type": "application/json",
+  "request": "GET /v1/metrics",
+  "status": 200
+}

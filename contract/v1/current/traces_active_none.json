@@ -1,0 +1,10 @@
+{
+  "body": {
+    "schema": 1,
+    "summary": null,
+    "trace": null
+  },
+  "content_type": "application/json",
+  "request": "GET /v1/traces/active",
+  "status": 200
+}
