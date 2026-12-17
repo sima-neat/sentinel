@@ -24,14 +24,30 @@ cd "${ROOT_DIR}"
 if [[ "${GIT_REF_TYPE}" == "tag" ]]; then
   SENTINEL_BUILD_VERSION="${GIT_REF_NAME#v}"
   PACKAGE_VERSION="${PACKAGE_VERSION:-${SENTINEL_BUILD_VERSION}}"
+  DEB_VERSION="${PACKAGE_VERSION}"
 else
   SENTINEL_BUILD_VERSION="${GIT_REF_NAME}:${GIT_SHORT_SHA}"
-  PACKAGE_VERSION="${PACKAGE_VERSION:-${BASE_VERSION}+${GIT_SHORT_SHA}}"
+  if [[ -n "${PACKAGE_VERSION}" ]]; then
+    DEB_VERSION="${PACKAGE_VERSION}"
+  else
+    PACKAGE_VERSION="${BASE_VERSION}+${GIT_SHORT_SHA}"
+    # dpkg and apt order versions, and commit hashes have no order, so the
+    # Debian version puts the commit count first: 0.2.0+git412.ge1bd03df75d1.
+    # "git" also sorts above any earlier version that started with a hash,
+    # such as 0.2.0+e1bd03df75d1, because hashes use only the letters a-f.
+    if [[ "$(git rev-parse --is-shallow-repository)" == "true" ]]; then
+      echo "The Debian version needs the full Git history; fetch it (fetch-depth: 0)." >&2
+      exit 1
+    fi
+    COMMIT_COUNT="$(git rev-list --count "${PLAYBOOK_REF}")"
+    DEB_VERSION="${BASE_VERSION}+git${COMMIT_COUNT}.g${GIT_SHORT_SHA}"
+  fi
 fi
 export SENTINEL_BUILD_VERSION
 
 echo "Sentinel binary version: ${SENTINEL_BUILD_VERSION}"
 echo "Sentinel package version: ${PACKAGE_VERSION}"
+echo "Sentinel Debian package version: ${DEB_VERSION}"
 
 rm -rf "${OUT_DIR}"
 mkdir -p "${OUT_DIR}"
@@ -48,7 +64,7 @@ cargo build --release --locked --target "${RUST_TARGET}"
 install -m 0755 "target/${RUST_TARGET}/release/simaai-sentinel" "${OUT_DIR}/simaai-sentinel"
 install -m 0755 install.sh "${OUT_DIR}/install.sh"
 install -m 0644 packaging/systemd/simaai-sentinel.service "${OUT_DIR}/simaai-sentinel.service"
-scripts/build_deb.sh "${OUT_DIR}/simaai-sentinel" "${PACKAGE_VERSION}" "${OUT_DIR}"
+scripts/build_deb.sh "${OUT_DIR}/simaai-sentinel" "${DEB_VERSION}" "${OUT_DIR}"
 install -m 0644 LICENSE "${OUT_DIR}/LICENSE"
 sed "s/__SENTINEL_PLAYBOOK_REF__/${PLAYBOOK_REF}/g" \
   "${OUT_DIR}/install.sh" > "${OUT_DIR}/install.sh.generated"

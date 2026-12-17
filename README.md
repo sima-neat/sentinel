@@ -48,7 +48,8 @@ sudo dpkg -i simaai-sentinel_<version>_arm64.deb
 ```
 
 Release builds use the release version, such as `0.3.0`; other builds add the
-commit to the version in `Cargo.toml`, such as `0.2.0+c7b3ebc0487e`. Removing the package
+commit count and commit to the version in `Cargo.toml`, such as
+`0.2.0+git412.ge1bd03df75d1`, so later builds have higher versions. Removing the package
 stops and disables the service and keeps saved runs in
 `/var/lib/simaai-sentinel`.
 
