@@ -1,0 +1,19 @@
+{
+  "body": {
+    "schema": 1,
+    "trace": {
+      "ended_at": null,
+      "id": "<string>",
+      "name": "contract-large",
+      "note": "<string>",
+      "sample_interval_ms": 2000,
+      "sentinel_version": "0.0.0-contract",
+      "started_at": "<string>",
+      "system": "<object>",
+      "tags": []
+    }
+  },
+  "content_type": "application/json",
+  "request": "POST /v1/traces {\"name\":\"contract-large\",\"note\":\"<60 KiB>\"}",
+  "status": 200
+}

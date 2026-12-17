@@ -1,0 +1,46 @@
+{
+  "body": {
+    "runs": [
+      {
+        "duration_ms": "<number>",
+        "ended_at": null,
+        "energy_joules": null,
+        "id": "<string>",
+        "name": "contract-minimal",
+        "samples": 0,
+        "started_at": "<string>"
+      },
+      {
+        "duration_ms": "<number>",
+        "ended_at": "<string>",
+        "energy_joules": 41.0,
+        "id": "<string>",
+        "name": "candidate",
+        "samples": 3,
+        "started_at": "<string>"
+      },
+      {
+        "duration_ms": "<number>",
+        "ended_at": "<string>",
+        "energy_joules": 37.0,
+        "id": "<string>",
+        "name": "baseline",
+        "samples": 3,
+        "started_at": "<string>"
+      },
+      {
+        "duration_ms": "<number>",
+        "ended_at": "<string>",
+        "energy_joules": 37.0,
+        "id": "<string>",
+        "name": "after fix",
+        "samples": 3,
+        "started_at": "<string>"
+      }
+    ],
+    "schema": 1
+  },
+  "content_type": "application/json",
+  "request": "GET /v1/runs",
+  "status": 200
+}

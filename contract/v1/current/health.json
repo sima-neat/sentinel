@@ -1,0 +1,17 @@
+{
+  "body": {
+    "active_trace": null,
+    "cached_samples": 3,
+    "errors": [
+      "lm96163: hwmon device not found"
+    ],
+    "latest_sample_at": "2026-12-01T10:00:04Z",
+    "metric_count": 4,
+    "schema": 1,
+    "updated_at": "2026-12-01T10:00:04Z",
+    "version": "0.0.0-contract"
+  },
+  "content_type": "application/json",
+  "request": "GET /v1/health",
+  "status": 200
+}

@@ -1,0 +1,12 @@
+{
+  "body": {
+    "board": "<object>",
+    "devices": [],
+    "errors": "<array>",
+    "observed_at": "<string>",
+    "revision": "<number>"
+  },
+  "content_type": "application/json",
+  "request": "POST /v1/peripherals/refresh",
+  "status": 200
+}

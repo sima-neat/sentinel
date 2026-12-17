@@ -1,0 +1,8 @@
+{
+  "body": {
+    "error": "<string>"
+  },
+  "content_type": "application/json",
+  "request": "GET /v1/unknown",
+  "status": 404
+}
