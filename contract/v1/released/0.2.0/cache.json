@@ -1,0 +1,120 @@
+{
+  "body": {
+    "errors": [
+      "lm96163: hwmon device not found"
+    ],
+    "latest": {
+      "timestamp": "2026-12-01T10:00:04Z",
+      "values": {
+        "cpu_usage_pct": 15.0,
+        "power_current_watts": 9.5,
+        "power_rail_mla_watts": 2.75,
+        "rtsn_0": 46.0
+      }
+    },
+    "metrics": [
+      {
+        "critical": 95.0,
+        "description": "Aggregate Linux CPU utilization.",
+        "group": "CPU",
+        "key": "cpu_usage_pct",
+        "label": "CPU usage",
+        "short": "CPU%",
+        "unit": "%",
+        "warn": 80.0
+      },
+      {
+        "critical": 85.0,
+        "description": "On-die RTSN at the MLA Q0 site.",
+        "group": "MLA",
+        "key": "rtsn_0",
+        "label": "MLA RTSN-0",
+        "short": "MLA-0",
+        "unit": "C",
+        "warn": 70.0
+      },
+      {
+        "critical": null,
+        "description": "Latest total SoM power.",
+        "group": "Power",
+        "key": "power_current_watts",
+        "label": "SoM power",
+        "short": "Power",
+        "unit": "W",
+        "warn": null
+      },
+      {
+        "critical": null,
+        "description": "MLA rail power.",
+        "group": "PowerRail",
+        "key": "power_rail_mla_watts",
+        "label": "MLA rail",
+        "short": "MLA",
+        "unit": "W",
+        "warn": null
+      }
+    ],
+    "power": {
+      "duration_seconds": 4.0,
+      "failed_samples": 0,
+      "last_error": null,
+      "last_sample_valid": true,
+      "profile": "modalix_som",
+      "rails": [
+        {
+          "current_watts": 2.75,
+          "errors": 0,
+          "key": "power_rail_mla_watts",
+          "label": "MLA rail",
+          "samples": 3
+        }
+      ],
+      "sample_interval_ms": 1000,
+      "valid_samples": 3
+    },
+    "processes": [
+      {
+        "cpu_core": 3,
+        "cpu_pct": 12.5,
+        "name": "neat-app",
+        "pid": 1234,
+        "rss_mb": 256.0
+      }
+    ],
+    "samples": [
+      {
+        "timestamp": "2026-12-01T10:00:00Z",
+        "values": {
+          "cpu_usage_pct": 10.0,
+          "power_current_watts": 9.0,
+          "power_rail_mla_watts": 2.5,
+          "rtsn_0": 45.0
+        }
+      },
+      {
+        "timestamp": "2026-12-01T10:00:02Z",
+        "values": {
+          "cpu_usage_pct": 12.5,
+          "power_current_watts": 9.25,
+          "power_rail_mla_watts": null,
+          "rtsn_0": 45.5
+        }
+      },
+      {
+        "timestamp": "2026-12-01T10:00:04Z",
+        "values": {
+          "cpu_usage_pct": 15.0,
+          "power_current_watts": 9.5,
+          "power_rail_mla_watts": 2.75,
+          "rtsn_0": 46.0
+        }
+      }
+    ],
+    "schema": 1,
+    "updated_at": "2026-12-01T10:00:04Z",
+    "version": "0.0.0-contract"
+  },
+  "content_type": "application/json",
+  "request": "GET /v1/cache",
+  "status": 200
+}

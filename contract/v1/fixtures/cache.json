@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "version": "0.0.0-contract",
+  "updated_at": "2026-12-01T10:00:04Z",
+  "metrics": [
+    {
+      "key": "cpu_usage_pct",
+      "label": "CPU usage",
+      "short": "CPU%",
+      "group": "CPU",
+      "unit": "%",
+      "description": "Aggregate Linux CPU utilization.",
+      "warn": 80.0,
+      "critical": 95.0
+    },
+    {
+      "key": "rtsn_0",
+      "label": "MLA RTSN-0",
+      "short": "MLA-0",
+      "group": "MLA",
+      "unit": "C",
+      "description": "On-die RTSN at the MLA Q0 site.",
+      "warn": 70.0,
+      "critical": 85.0
+    },
+    {
+      "key": "power_current_watts",
+      "label": "SoM power",
+      "short": "Power",
+      "group": "Power",
+      "unit": "W",
+      "description": "Latest total SoM power.",
+      "warn": null,
+      "critical": null
+    },
+    {
+      "key": "power_rail_mla_watts",
+      "label": "MLA rail",
+      "short": "MLA",
+      "group": "PowerRail",
+      "unit": "W",
+      "description": "MLA rail power.",
+      "warn": null,
+      "critical": null
+    }
+  ],
+  "latest": {
+    "timestamp": "2026-12-01T10:00:04Z",
+    "values": {
+      "cpu_usage_pct": 15.0,
+      "rtsn_0": 46.0,
+      "power_current_watts": 9.5,
+      "power_rail_mla_watts": 2.75
+    }
+  },
+  "samples": [
+    {
+      "timestamp": "2026-12-01T10:00:00Z",
+      "values": {
+        "cpu_usage_pct": 10.0,
+        "rtsn_0": 45.0,
+        "power_current_watts": 9.0,
+        "power_rail_mla_watts": 2.5
+      }
+    },
+    {
+      "timestamp": "2026-12-01T10:00:02Z",
+      "values": {
+        "cpu_usage_pct": 12.5,
+        "rtsn_0": 45.5,
+        "power_current_watts": 9.25,
+        "power_rail_mla_watts": null
+      }
+    },
+    {
+      "timestamp": "2026-12-01T10:00:04Z",
+      "values": {
+        "cpu_usage_pct": 15.0,
+        "rtsn_0": 46.0,
+        "power_current_watts": 9.5,
+        "power_rail_mla_watts": 2.75
+      }
+    }
+  ],
+  "processes": [
+    {
+      "pid": 1234,
+      "name": "neat-app",
+      "cpu_pct": 12.5,
+      "rss_mb": 256.0,
+      "cpu_core": 3
+    }
+  ],
+  "power": {
+    "profile": "modalix_som",
+    "method": "som_power_share@be3d3609012c",
+    "sample_interval_ms": 1000,
+    "duration_seconds": 4.0,
+    "valid_samples": 3,
+    "failed_samples": 0,
+    "last_sample_valid": true,
+    "last_error": null,
+    "rails": [
+      {
+        "key": "power_rail_mla_watts",
+        "label": "MLA rail",
+        "current_watts": 2.75,
+        "samples": 3,
+        "errors": 0
+      }
+    ]
+  },
+  "errors": [
+    "lm96163: hwmon device not found"
+  ]
+}

@@ -49,6 +49,7 @@ install -m 0755 "target/${RUST_TARGET}/release/simaai-sentinel" "${OUT_DIR}/sima
 install -m 0755 install.sh "${OUT_DIR}/install.sh"
 install -m 0644 packaging/systemd/simaai-sentinel.service "${OUT_DIR}/simaai-sentinel.service"
 scripts/build_deb.sh "${OUT_DIR}/simaai-sentinel" "${PACKAGE_VERSION}" "${OUT_DIR}"
+install -m 0644 LICENSE "${OUT_DIR}/LICENSE"
 sed "s/__SENTINEL_PLAYBOOK_REF__/${PLAYBOOK_REF}/g" \
   "${OUT_DIR}/install.sh" > "${OUT_DIR}/install.sh.generated"
 mv "${OUT_DIR}/install.sh.generated" "${OUT_DIR}/install.sh"

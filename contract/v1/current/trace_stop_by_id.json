@@ -1,0 +1,31 @@
+{
+  "body": {
+    "schema": 1,
+    "summary": {
+      "duration_ms": "<number>",
+      "ended_at": "<string>",
+      "energy_joules": null,
+      "id": "<string>",
+      "name": "contract-full",
+      "samples": 0,
+      "started_at": "<string>"
+    },
+    "trace": {
+      "ended_at": "<string>",
+      "id": "<string>",
+      "name": "contract-full",
+      "note": "contract test",
+      "sample_interval_ms": 2000,
+      "sentinel_version": "0.0.0-contract",
+      "started_at": "<string>",
+      "system": "<object>",
+      "tags": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  "content_type": "application/json",
+  "request": "POST /v1/traces/{id}/stop",
+  "status": 200
+}
