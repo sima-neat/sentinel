@@ -21,6 +21,7 @@
     "updated_at": "2026-12-01T10:00:04Z",
     "version": "0.0.0-contract"
   },
+  "content_type": "application/json",
   "request": "GET /v1/health",
   "status": 200
 }

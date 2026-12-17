@@ -2,6 +2,7 @@
   "body": {
     "error": "<string>"
   },
+  "content_type": "application/json",
   "request": "POST /v1/traces {\"name\":\"baseline\"}",
   "status": 409
 }

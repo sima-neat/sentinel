@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "metadata": {
+    "id": "20261201T100500.000Z-after-fix",
+    "name": "after fix",
+    "note": null,
+    "tags": [],
+    "started_at": "2026-12-01T10:05:00Z",
+    "ended_at": "2026-12-01T10:05:05Z",
+    "sample_interval_ms": 2000,
+    "sentinel_version": "0.0.0-contract",
+    "system": {
+      "architecture": "aarch64",
+      "device_tree_model": "SiMa.ai Modalix SoM 16Gig Board",
+      "sdk_release": "3.0.1"
+    }
+  },
+  "metrics": [
+    {
+      "key": "cpu_usage_pct",
+      "label": "CPU usage",
+      "short": "CPU%",
+      "group": "CPU",
+      "unit": "%",
+      "description": "Aggregate Linux CPU utilization.",
+      "warn": 80.0,
+      "critical": 95.0
+    },
+    {
+      "key": "rtsn_0",
+      "label": "MLA RTSN-0",
+      "short": "MLA-0",
+      "group": "MLA",
+      "unit": "C",
+      "description": "On-die RTSN at the MLA Q0 site.",
+      "warn": 70.0,
+      "critical": 85.0
+    },
+    {
+      "key": "power_current_watts",
+      "label": "SoM power",
+      "short": "Power",
+      "group": "Power",
+      "unit": "W",
+      "description": "Latest total SoM power.",
+      "warn": null,
+      "critical": null
+    },
+    {
+      "key": "power_rail_mla_watts",
+      "label": "MLA rail",
+      "short": "MLA",
+      "group": "PowerRail",
+      "unit": "W",
+      "description": "MLA rail power.",
+      "warn": null,
+      "critical": null
+    }
+  ],
+  "samples": [
+    {
+      "timestamp": "2026-12-01T10:05:00Z",
+      "values": {
+        "cpu_usage_pct": 5.0,
+        "rtsn_0": 45.0,
+        "power_current_watts": 9.0,
+        "power_rail_mla_watts": 2.5
+      }
+    },
+    {
+      "timestamp": "2026-12-01T10:05:02Z",
+      "values": {
+        "cpu_usage_pct": 6.0,
+        "rtsn_0": 45.5,
+        "power_current_watts": 9.25,
+        "power_rail_mla_watts": null
+      }
+    },
+    {
+      "timestamp": "2026-12-01T10:05:04Z",
+      "values": {
+        "cpu_usage_pct": 7.0,
+        "rtsn_0": 46.0,
+        "power_current_watts": 9.5,
+        "power_rail_mla_watts": 2.75
+      }
+    }
+  ]
+}

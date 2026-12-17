@@ -6,6 +6,7 @@
     "observed_at": "<string>",
     "revision": "<number>"
   },
+  "content_type": "application/json",
   "request": "GET /v1/peripherals",
   "status": 200
 }

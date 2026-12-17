@@ -33,6 +33,11 @@ use crate::peripherals::{Peripheral, Provider, ProviderError};
 const UPDATE_ENV: &str = "UPDATE_CONTRACT";
 /// The contract file for metric keys, checked by `metric_keys_match_the_contract`.
 const METRIC_KEYS: &str = "metric_keys";
+/// The contract file for the peripherals catalog, checked by
+/// `peripherals_catalog_matches_the_contract`.
+const CATALOG: &str = "peripherals_catalog";
+/// Contract files that are not API cases, each checked by its own test.
+const DOCUMENTS: [&str; 2] = [METRIC_KEYS, CATALOG];
 
 fn contract_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("contract/v1")
@@ -125,7 +130,10 @@ fn check_contract(results: &BTreeMap<String, Value>) {
         for entry in fs::read_dir(&current).unwrap() {
             let path = entry.unwrap().path();
             let stem = path.file_stem().unwrap().to_str().unwrap().to_string();
-            if is_case_file(&path) && !results.contains_key(&stem) && stem != METRIC_KEYS {
+            if is_case_file(&path)
+                && !results.contains_key(&stem)
+                && !DOCUMENTS.contains(&stem.as_str())
+            {
                 fs::remove_file(path).unwrap();
             }
         }
@@ -151,11 +159,36 @@ fn check_contract(results: &BTreeMap<String, Value>) {
     }
     for path in case_files(&current) {
         let stem = path.file_stem().unwrap().to_str().unwrap();
-        if !results.contains_key(stem) && stem != METRIC_KEYS {
+        if !results.contains_key(stem) && !DOCUMENTS.contains(&stem) {
             failures.push(format!("{}: no test produces this case", relative(&path)));
         }
     }
-    failures.extend(released_breaks(results, |stem| stem != METRIC_KEYS));
+    failures.extend(released_breaks(results, |stem| !DOCUMENTS.contains(&stem)));
+    assert!(failures.is_empty(), "\n{}\n", failures.join("\n"));
+}
+
+/// Check one contract document, such as the metric keys, exactly against
+/// `current/<name>.json` and for compatibility against every released one.
+fn check_document(name: &str, value: Value) {
+    let results = BTreeMap::from([(name.to_string(), value)]);
+    let path = contract_dir().join(format!("current/{name}.json"));
+    if updating() {
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        write_json(&path, &results[name]);
+    }
+    let mut failures = Vec::new();
+    match read_json(&path) {
+        Some(expected) if expected == results[name] => {}
+        Some(_) => failures.push(format!(
+            "{}: changed; review it, then run `{UPDATE_ENV}=1 cargo test contract`",
+            relative(&path)
+        )),
+        None => failures.push(format!(
+            "{}: missing; run `{UPDATE_ENV}=1 cargo test contract`",
+            relative(&path)
+        )),
+    }
+    failures.extend(released_breaks(&results, |stem| stem == name));
     assert!(failures.is_empty(), "\n{}\n", failures.join("\n"));
 }
 
@@ -251,20 +284,33 @@ fn temp_root(label: &str) -> PathBuf {
     root
 }
 
-/// Send one HTTP request over the API socket; return the status and JSON body.
-fn send(socket: &Path, method: &str, target: &str, body: Option<&str>) -> (u16, Value) {
+/// Send one HTTP request over the API socket; return the status, the
+/// `Content-Type` and the JSON body.
+fn send(socket: &Path, method: &str, target: &str, body: Option<&str>) -> (u16, String, Value) {
     let body = body.unwrap_or("");
-    let request = format!(
-        "{method} {target} HTTP/1.1\r\nHost: localhost\r\nContent-Length: {}\r\n\r\n{body}",
-        body.len()
-    );
+    send_raw(
+        socket,
+        &format!(
+            "{method} {target} HTTP/1.1\r\nHost: localhost\r\nContent-Length: {}\r\n\r\n{body}",
+            body.len()
+        ),
+    )
+}
+
+fn send_raw(socket: &Path, request: &str) -> (u16, String, Value) {
     let mut stream = UnixStream::connect(socket).unwrap();
     stream.write_all(request.as_bytes()).unwrap();
     let mut response = String::new();
     stream.read_to_string(&mut response).unwrap();
     let (head, json) = response.split_once("\r\n\r\n").unwrap();
     let status = head.split(' ').nth(1).unwrap().parse().unwrap();
-    (status, serde_json::from_str(json).unwrap())
+    let content_type = head
+        .lines()
+        .filter_map(|line| line.split_once(':'))
+        .find(|(name, _)| name.eq_ignore_ascii_case("content-type"))
+        .map(|(_, value)| value.trim().to_string())
+        .unwrap_or_default();
+    (status, content_type, serde_json::from_str(json).unwrap())
 }
 
 /// A discovery provider that finds nothing, so the peripherals routes run
@@ -302,17 +348,32 @@ impl Recorder {
         body: Option<&str>,
         volatile: &[&str],
     ) -> Value {
-        let (status, response) = send(&self.socket, method, target, body);
-        let mut normalized = response.clone();
-        normalize(&mut normalized, volatile);
         let mut request = format!("{method} {}", shown.unwrap_or(target));
         if let Some(body) = body {
             request.push(' ');
             request.push_str(body);
         }
-        let previous = self
-            .results
-            .insert(name.into(), document(&request, status, normalized));
+        let reply = send(&self.socket, method, target, body);
+        self.record(name, &request, reply, volatile)
+    }
+
+    /// Record a reply as case `name`, with `request` as its stored request.
+    fn record(
+        &mut self,
+        name: &str,
+        request: &str,
+        (status, content_type, response): (u16, String, Value),
+        volatile: &[&str],
+    ) -> Value {
+        let mut normalized = response.clone();
+        normalize(&mut normalized, volatile);
+        let case = json!({
+            "request": request,
+            "status": status,
+            "content_type": content_type,
+            "body": normalized,
+        });
+        let previous = self.results.insert(name.into(), case);
         assert!(previous.is_none(), "duplicate contract case {name}");
         response
     }
@@ -380,6 +441,27 @@ fn v1_responses_match_the_contract() {
     r.case("compare", "GET", compare, None, None, &["generated_at"]);
     let raw = "/v1/compare?runs=baseline,candidate&raw=1";
     r.case("compare_raw", "GET", raw, None, None, &["generated_at"]);
+    let raw_true = "/v1/compare?runs=baseline,candidate&raw=true";
+    r.case(
+        "compare_raw_true",
+        "GET",
+        raw_true,
+        None,
+        None,
+        &["generated_at"],
+    );
+    // Run names with spaces arrive percent-encoded, in the path and the query.
+    let encoded = "/v1/runs/after%20fix";
+    r.case("run_by_encoded_name", "GET", encoded, None, None, &[]);
+    let encoded = "/v1/compare?runs=after%20fix,baseline";
+    r.case(
+        "compare_encoded_names",
+        "GET",
+        encoded,
+        None,
+        None,
+        &["generated_at"],
+    );
 
     // Trace lifecycle, with the request bodies clients send.
     r.case(
@@ -440,7 +522,7 @@ fn v1_responses_match_the_contract() {
         Some(r#"{"name":"contract-full","note":"contract test","tags":["a","b"]}"#),
         TRACE,
     );
-    let full = send(&socket, "GET", "/v1/traces/active", None).1;
+    let full = send(&socket, "GET", "/v1/traces/active", None).2;
     let full_id = full["trace"]["id"].as_str().unwrap().to_string();
     assert_ne!(full_id, active_id);
     r.case(
@@ -450,6 +532,36 @@ fn v1_responses_match_the_contract() {
         Some("/v1/traces/{id}/stop"),
         None,
         TRACE,
+    );
+    // Requests up to 64 KiB are accepted, so a long note must still work.
+    let note = "n".repeat(60 * 1024);
+    let large = format!(r#"{{"name":"contract-large","note":"{note}"}}"#);
+    let started = send(&socket, "POST", "/v1/traces", Some(&large));
+    let shown = r#"POST /v1/traces {"name":"contract-large","note":"<60 KiB>"}"#;
+    let large_trace: &[&str] = &[
+        "id",
+        "started_at",
+        "ended_at",
+        "duration_ms",
+        "system",
+        "note",
+    ];
+    r.record("trace_start_60_kib", shown, started, large_trace);
+    r.case(
+        "trace_stop_60_kib",
+        "POST",
+        "/v1/traces/stop",
+        None,
+        None,
+        large_trace,
+    );
+    let oversized = "POST /v1/traces HTTP/1.1\r\nHost: localhost\r\nContent-Length: 70000\r\n\r\n";
+    let rejected = send_raw(&socket, oversized);
+    r.record(
+        "request_over_64_kib",
+        "POST /v1/traces <70000-byte body>",
+        rejected,
+        ERROR,
     );
     r.case(
         "trace_stop_none_active",
@@ -590,26 +702,7 @@ fn metric_keys_match_the_contract() {
             .unwrap()
             .retain(|key, _| !key.starts_with("disk_nvme_"));
     }
-    let results = BTreeMap::from([(METRIC_KEYS.to_string(), contract)]);
-    let path = contract_dir().join(format!("current/{METRIC_KEYS}.json"));
-    if updating() {
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        write_json(&path, &results[METRIC_KEYS]);
-    }
-    let mut failures = Vec::new();
-    match read_json(&path) {
-        Some(expected) if expected == results[METRIC_KEYS] => {}
-        Some(_) => failures.push(format!(
-            "{}: metric definitions changed; review them, then run `{UPDATE_ENV}=1 cargo test contract`",
-            relative(&path)
-        )),
-        None => failures.push(format!(
-            "{}: missing; run `{UPDATE_ENV}=1 cargo test contract`",
-            relative(&path)
-        )),
-    }
-    failures.extend(released_breaks(&results, |stem| stem == METRIC_KEYS));
-    assert!(failures.is_empty(), "\n{}\n", failures.join("\n"));
+    check_document(METRIC_KEYS, contract);
 }
 
 /// Every key a collector reports has a definition, so `/v1/metrics` describes
@@ -665,7 +758,7 @@ fn files_from_released_versions_are_still_served() {
         let server =
             crate::api::spawn(&socket, &cache_path, &runs_dir, None, stopped.clone()).unwrap();
         let ok = |target: &str| {
-            let (status, body) = send(&socket, "GET", target, None);
+            let (status, _, body) = send(&socket, "GET", target, None);
             assert_eq!(status, 200, "{label} {target}: {body}");
             body
         };
@@ -695,13 +788,97 @@ fn files_from_released_versions_are_still_served() {
             ok(&format!("/v1/runs/{name}"));
         }
         ok(&format!("/v1/compare?runs={}&raw=1", names.join(",")));
-        let (status, body) = send(&socket, "POST", "/v1/traces/stop", None);
+        let (status, _, body) = send(&socket, "POST", "/v1/traces/stop", None);
         assert_eq!(status, 200, "{label}: stop the recording trace: {body}");
 
         stopped.store(true, Ordering::Relaxed);
         server.join().unwrap();
         fs::remove_dir_all(root).unwrap();
     }
+}
+
+/// Keys every Linux machine can produce are reported, in the units their
+/// definitions give: memory in MB and CPU usage in percent.
+#[test]
+fn collectors_report_linux_keys_in_their_units() {
+    let mut system = crate::system::SystemCollector::new();
+    system.sample();
+    // Keep one core busy, so CPU usage over the interval is at least a share
+    // of one core.
+    let busy_until = std::time::Instant::now() + std::time::Duration::from_millis(400);
+    let mut spin = 0u64;
+    while std::time::Instant::now() < busy_until {
+        spin = std::hint::black_box(spin.wrapping_add(1));
+    }
+    let values = system.sample();
+
+    let cores = values
+        .keys()
+        .filter(|key| collapse_core_key(key) != **key)
+        .count();
+    assert!(cores > 0, "no cpu_core_N_usage_pct keys: {values:?}");
+    for key in [
+        "cpu_usage_pct",
+        "cpu_load_1",
+        "cpu_load_1_pct",
+        "cpu_core_0_usage_pct",
+        "linux_mem_used_mb",
+        "linux_mem_used_pct",
+    ] {
+        let value = values.get(key).copied();
+        assert!(
+            value.is_some_and(f64::is_finite),
+            "{key} not reported: {value:?}"
+        );
+    }
+
+    let meminfo = fs::read_to_string("/proc/meminfo").unwrap();
+    let field = |name: &str| -> f64 {
+        meminfo
+            .lines()
+            .find_map(|line| line.strip_prefix(name)?.strip_prefix(':'))
+            .and_then(|rest| rest.split_whitespace().next()?.parse().ok())
+            .unwrap_or_else(|| panic!("{name} missing from /proc/meminfo"))
+    };
+    let (total_kb, available_kb) = (field("MemTotal"), field("MemAvailable"));
+    let used_mb = (total_kb - available_kb) / 1024.0;
+    let reported_mb = values["linux_mem_used_mb"];
+    assert!(
+        (reported_mb - used_mb).abs() <= used_mb * 0.25 + 64.0,
+        "linux_mem_used_mb is {reported_mb}, /proc/meminfo gives {used_mb} MB"
+    );
+    let used_pct = (total_kb - available_kb) / total_kb * 100.0;
+    let reported_pct = values["linux_mem_used_pct"];
+    assert!(
+        (reported_pct - used_pct).abs() <= 10.0,
+        "linux_mem_used_pct is {reported_pct}, /proc/meminfo gives {used_pct}%"
+    );
+
+    let usage = values["cpu_usage_pct"];
+    assert!((0.0..=100.0).contains(&usage), "cpu_usage_pct is {usage}");
+    // Half of one busy core, as a percentage of all cores. On machines with
+    // more than 50 cores this falls below 1% and cannot tell percent from a
+    // 0-1 fraction, so it is not checked there.
+    let floor = 50.0 / cores as f64;
+    if floor > 1.0 {
+        assert!(
+            usage >= floor,
+            "cpu_usage_pct is {usage} with one of {cores} cores busy; expected at least {floor}"
+        );
+    }
+}
+
+/// `docs/peripherals/catalog-example.json` is the published peripherals
+/// contract. `the_published_example_matches_the_schema` keeps it equal to
+/// what Sentinel serves; this keeps it compatible with released versions.
+#[test]
+fn peripherals_catalog_matches_the_contract() {
+    let text = include_str!("../docs/peripherals/catalog-example.json");
+    let example: Value = serde_json::from_str(text).unwrap();
+    check_document(
+        CATALOG,
+        document("docs/peripherals/catalog-example.json", 200, example),
+    );
 }
 
 mod comparator {

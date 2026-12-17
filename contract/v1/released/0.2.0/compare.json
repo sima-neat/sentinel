@@ -132,6 +132,7 @@
       }
     }
   },
+  "content_type": "application/json",
   "request": "GET /v1/compare?runs=baseline,candidate",
   "status": 200
 }

@@ -13,6 +13,7 @@
       "tags": []
     }
   },
+  "content_type": "application/json",
   "request": "POST /v1/traces {\"name\":\"contract-minimal\"}",
   "status": 200
 }

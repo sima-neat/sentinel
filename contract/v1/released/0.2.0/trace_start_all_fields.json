@@ -16,6 +16,7 @@
       ]
     }
   },
+  "content_type": "application/json",
   "request": "POST /v1/traces {\"name\":\"contract-full\",\"note\":\"contract test\",\"tags\":[\"a\",\"b\"]}",
   "status": 200
 }

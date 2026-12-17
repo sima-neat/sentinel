@@ -2,6 +2,7 @@
   "body": {
     "error": "<string>"
   },
+  "content_type": "application/json",
   "request": "POST /v1/traces/20200101T000000.000Z-stale/stop",
   "status": 409
 }

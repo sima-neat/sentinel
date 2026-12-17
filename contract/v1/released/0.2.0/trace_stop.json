@@ -22,6 +22,7 @@
       "tags": []
     }
   },
+  "content_type": "application/json",
   "request": "POST /v1/traces/stop",
   "status": 200
 }

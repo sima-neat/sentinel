@@ -27,12 +27,15 @@ the HTTP status, not the message.
 
 | Test | Checks |
 | --- | --- |
-| `v1_responses_match_the_contract` | Every `/v1` route, the request bodies clients send and the errors they handle, served from the fixed files in `fixtures/`. |
+| `v1_responses_match_the_contract` | Every `/v1` route, served from the fixed files in `fixtures/`: status, `Content-Type` and body. Includes the request forms clients use (`raw=1` and `raw=true`, percent-encoded run names, a 60 KiB request) and the errors they handle (400, 404, 409, 413, 503). |
 | `metric_keys_match_the_contract` | The key, unit and group of every metric, for each power profile. |
+| `peripherals_catalog_matches_the_contract` | `docs/peripherals/catalog-example.json`, the published peripherals format, stays compatible with released versions. |
 | `collected_keys_have_definitions` | Every value the collectors report has a definition in `/v1/metrics`. |
+| `collectors_report_linux_keys_in_their_units` | The CPU, load and memory keys any Linux machine can produce are reported, memory in MB as `/proc/meminfo` gives it and CPU usage in percent. |
 | `files_from_released_versions_are_still_served` | The cache and run files that released daemons wrote, including a trace left recording, still load and are served. |
 
-The first two compare against two sets of files:
+The response, metric key and peripherals catalog tests compare against two
+sets of files:
 
 - **`v1/current/`** must match exactly. Any change, an added field included,
   fails until the files are regenerated, so every change to a response shows

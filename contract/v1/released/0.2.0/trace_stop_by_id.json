@@ -25,6 +25,7 @@
       ]
     }
   },
+  "content_type": "application/json",
   "request": "POST /v1/traces/{id}/stop",
   "status": 200
 }

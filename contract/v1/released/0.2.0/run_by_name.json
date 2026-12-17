@@ -90,6 +90,7 @@
     ],
     "schema": 1
   },
+  "content_type": "application/json",
   "request": "GET /v1/runs/baseline",
   "status": 200
 }
