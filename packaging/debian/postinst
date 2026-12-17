@@ -1,0 +1,40 @@
+#!/bin/sh
+set -e
+
+UNIT=simaai-sentinel.service
+
+if [ "$1" = configure ]; then
+    # Before this package, install.sh copied the binary to /usr/local/bin and
+    # the unit to /etc/systemd/system, where it would override the packaged
+    # unit. Remove that copy so one binary and one unit remain. A symlink at
+    # /usr/local/bin is managed by something else, such as a Kerrigan bundle,
+    # so leave it and its unit alone.
+    legacy_bin=/usr/local/bin/simaai-sentinel
+    legacy_unit=/etc/systemd/system/$UNIT
+    if [ -L "$legacy_bin" ]; then
+        echo "simaai-sentinel: $legacy_bin is a symlink managed outside this package; leaving it and $legacy_unit in place." >&2
+    else
+        rm -f "$legacy_bin"
+        if [ -f "$legacy_unit" ] && grep -q '^ExecStart=/usr/local/bin/simaai-sentinel ' "$legacy_unit"; then
+            rm -f "$legacy_unit" "/etc/systemd/system/multi-user.target.wants/$UNIT"
+        fi
+    fi
+
+    install -m 0755 -d /var/log/simaai-sentinel
+    install -m 0775 -d /var/lib/simaai-sentinel /var/lib/simaai-sentinel/runs
+    if getent group sima >/dev/null 2>&1; then
+        chown root:sima /var/lib/simaai-sentinel /var/lib/simaai-sentinel/runs
+    fi
+
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+    fi
+    if command -v deb-systemd-helper >/dev/null 2>&1; then
+        deb-systemd-helper enable "$UNIT"
+    else
+        systemctl enable "$UNIT"
+    fi
+    if [ -d /run/systemd/system ]; then
+        systemctl restart "$UNIT"
+    fi
+fi

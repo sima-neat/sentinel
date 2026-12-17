@@ -48,6 +48,7 @@ cargo build --release --locked --target "${RUST_TARGET}"
 install -m 0755 "target/${RUST_TARGET}/release/simaai-sentinel" "${OUT_DIR}/simaai-sentinel"
 install -m 0755 install.sh "${OUT_DIR}/install.sh"
 install -m 0644 packaging/systemd/simaai-sentinel.service "${OUT_DIR}/simaai-sentinel.service"
+scripts/build_deb.sh "${OUT_DIR}/simaai-sentinel" "${PACKAGE_VERSION}" "${OUT_DIR}"
 sed "s/__SENTINEL_PLAYBOOK_REF__/${PLAYBOOK_REF}/g" \
   "${OUT_DIR}/install.sh" > "${OUT_DIR}/install.sh.generated"
 mv "${OUT_DIR}/install.sh.generated" "${OUT_DIR}/install.sh"

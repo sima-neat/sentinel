@@ -23,9 +23,11 @@ sima-cli neat install sentinel
 
 The installer must run on a Modalix DevKit because the daemon reads hardware
 sensors through Linux `hwmon` and `/dev/i2c-*`. The kernel owns the on-die
-temperature controller; Sentinel never accesses it through `/dev/mem`. The package
-installs a prebuilt aarch64 binary and does not require a Rust toolchain on the
-DevKit.
+temperature controller; Sentinel never accesses it through `/dev/mem`. The
+installer installs the `simaai-sentinel` Debian package, which puts a prebuilt
+aarch64 binary in `/usr/bin` and enables `simaai-sentinel.service`; no Rust
+toolchain is needed on the DevKit. It replaces a copy that an earlier version
+of the installer put in `/usr/local/bin`.
 
 The installer uses `sudo` to install the service files. Without a terminal,
 for example in a script that runs over `ssh`, sudo cannot ask for the
@@ -34,6 +36,21 @@ password, so pass it in `SUDO_PASSWORD`:
 ```bash
 SUDO_PASSWORD='<password>' sima-cli neat install sentinel
 ```
+
+## Install the Debian package
+
+Every build publishes `simaai-sentinel_<version>_arm64.deb` with its Vulcan
+artifacts, and each release attaches it to its GitHub release. Install it
+directly, for example in an image build:
+
+```bash
+sudo dpkg -i simaai-sentinel_<version>_arm64.deb
+```
+
+Release builds use the release version, such as `0.3.0`; other builds add the
+commit to the version in `Cargo.toml`, such as `0.2.0+c7b3ebc0487e`. Removing the package
+stops and disables the service and keeps saved runs in
+`/var/lib/simaai-sentinel`.
 
 ## Usage
 
