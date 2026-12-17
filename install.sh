@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SERVICE_NAME="simaai-sentinel.service"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BINARY_SRC="${SCRIPT_DIR}/simaai-sentinel"
-SERVICE_SRC="${SCRIPT_DIR}/${SERVICE_NAME}"
 PLAYBOOK_REF="__SENTINEL_PLAYBOOK_REF__"
 PLAYBOOK_SOURCE="gh:sima-neat/sentinel/skills/use-sentinel@${PLAYBOOK_REF}"
 
@@ -12,13 +9,19 @@ if [[ "$(uname -m)" != "aarch64" ]]; then
   echo "Warning: Sentinel is intended for Modalix DevKit aarch64 targets." >&2
 fi
 
-if [[ ! -f "${BINARY_SRC}" ]]; then
-  echo "Required package file not found: ${BINARY_SRC}" >&2
+# The Debian package installs the binary to /usr/bin and the service, and
+# removes a copy that an earlier install.sh put in /usr/local/bin.
+shopt -s nullglob
+DEBS=("${SCRIPT_DIR}"/simaai-sentinel_*_arm64.deb)
+shopt -u nullglob
+if [[ "${#DEBS[@]}" -ne 1 ]]; then
+  echo "Expected one simaai-sentinel Debian package in ${SCRIPT_DIR}, found ${#DEBS[@]}." >&2
   exit 1
 fi
+DEB_SRC="${DEBS[0]}"
 
-if [[ ! -f "${SERVICE_SRC}" ]]; then
-  echo "Required package file not found: ${SERVICE_SRC}" >&2
+if ! command -v dpkg >/dev/null 2>&1; then
+  echo "dpkg is required to install Sentinel." >&2
   exit 1
 fi
 
@@ -39,23 +42,16 @@ as_root() {
   fi
 }
 
-echo "Installing SiMa.ai Sentinel system service..."
-as_root install -m 0755 -d /usr/local/bin
-as_root install -m 0755 "${BINARY_SRC}" /usr/local/bin/simaai-sentinel
+echo "Installing SiMa.ai Sentinel package $(basename "${DEB_SRC}")..."
+as_root dpkg -i "${DEB_SRC}"
 
-as_root install -m 0755 -d /run/simaai-sentinel
-as_root install -m 0755 -d /var/log/simaai-sentinel
-as_root install -m 0775 -d /var/lib/simaai-sentinel /var/lib/simaai-sentinel/runs
+# The package gives the runs directory to the sima group when it exists;
+# without it, keep giving it to the installing user, as before.
 DATA_GROUP="${SIMA_SENTINEL_DATA_GROUP:-sima}"
 if ! getent group "${DATA_GROUP}" >/dev/null 2>&1; then
   DATA_GROUP="${SUDO_USER:-root}"
 fi
 as_root chown "root:${DATA_GROUP}" /var/lib/simaai-sentinel /var/lib/simaai-sentinel/runs
-as_root install -m 0644 "${SERVICE_SRC}" "/etc/systemd/system/${SERVICE_NAME}"
-
-as_root systemctl daemon-reload
-as_root systemctl enable "${SERVICE_NAME}"
-as_root systemctl restart "${SERVICE_NAME}"
 
 # Keep agent-directory ownership and playbook registry management in sima-cli.
 # This command intentionally runs as the invoking user, not through sudo.

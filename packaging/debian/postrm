@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+
+UNIT=simaai-sentinel.service
+
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+    if command -v deb-systemd-helper >/dev/null 2>&1; then
+        deb-systemd-helper purge "$UNIT" || true
+    fi
+    rm -f "/etc/systemd/system/multi-user.target.wants/$UNIT"
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+    fi
+fi
+
+# Saved runs in /var/lib/simaai-sentinel are the user's measurements, so even
+# purge keeps them.
+if [ "$1" = purge ]; then
+    rm -rf /run/simaai-sentinel /var/log/simaai-sentinel
+fi

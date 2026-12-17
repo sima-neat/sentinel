@@ -115,6 +115,10 @@ jobs:
       - name: Build binary and Vulcan metadata
         run: |
           set -euo pipefail
+          # The checkout belongs to the runner user, not the container's root,
+          # so git refuses it unless it is marked safe. The build reads the
+          # commit count for the Debian version.
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
           scripts/build_vulcan_package.sh
 
       - name: Verify package payload
@@ -124,6 +128,16 @@ jobs:
           test -f dist/sentinel/install.sh
           test -f dist/sentinel/simaai-sentinel
           test -f dist/sentinel/simaai-sentinel.service
+          debs=(dist/sentinel/simaai-sentinel_*_arm64.deb)
+          test "${#debs[@]}" -eq 1
+          test -f "${debs[0]}"
+          test "$(dpkg-deb -f "${debs[0]}" Package)" = simaai-sentinel
+          test "$(dpkg-deb -f "${debs[0]}" Architecture)" = arm64
+          # Read the listing first: grep -q stops reading early, and pipefail
+          # would fail on dpkg-deb's broken pipe.
+          contents="$(dpkg-deb --contents "${debs[0]}")"
+          grep -q ' ./usr/bin/simaai-sentinel$' <<<"${contents}"
+          grep -q ' ./usr/lib/systemd/system/simaai-sentinel.service$' <<<"${contents}"
           test -f dist/sentinel/LICENSE
           file dist/sentinel/simaai-sentinel
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
@@ -143,6 +157,11 @@ jobs:
           test ! -e dist/sentinel/skills
           ls -lh dist/sentinel
 
+      - name: Test Debian package install
+        run: |
+          set -euo pipefail
+          scripts/test_deb_install.sh dist/sentinel/simaai-sentinel_*_arm64.deb
+
       - name: Upload Sentinel package
         uses: actions/upload-artifact@v7
         with:
@@ -150,6 +169,39 @@ jobs:
           path: dist/sentinel/*
           if-no-files-found: error
           retention-days: 3
+
+  attach-release-deb:
+    name: Attach Debian package to the release
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download Sentinel package
+        uses: actions/download-artifact@v7
+        with:
+          name: sentinel-package
+          path: dist/sentinel
+
+      - name: Upload the Debian package to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # The Release workflow creates the draft release right after it
+          # pushes the tag, so wait briefly for it.
+          for _ in $(seq 1 30); do
+            if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+              gh release upload "${TAG}" dist/sentinel/simaai-sentinel_*_arm64.deb \
+                --repo "${GITHUB_REPOSITORY}" --clobber
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "No GitHub release for ${TAG}." >&2
+          exit 1
 
   publish:
     name: Publish Sentinel to Vulcan
