@@ -115,6 +115,10 @@ jobs:
       - name: Build binary and Vulcan metadata
         run: |
           set -euo pipefail
+          # The checkout belongs to the runner user, not the container's root,
+          # so git refuses it unless it is marked safe. The build reads the
+          # commit count for the Debian version.
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
           scripts/build_vulcan_package.sh
 
       - name: Verify package payload
