@@ -92,3 +92,11 @@ sudo journalctl -u simaai-sentinel -f
 
 The daemon cache is intentionally kept in `/run`, so it is refreshed on reboot
 and does not create persistent log growth by default.
+
+## License
+
+Sentinel is licensed under the [Apache License 2.0](LICENSE).
+
+`src/power/fixtures/SoM_Power_Share.py` is a reference script from the SiMa.ai
+hardware team, stored unmodified so tests can check Sentinel against it. It is
+not covered by the Apache License 2.0.
