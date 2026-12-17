@@ -39,6 +39,66 @@ units="$(find /etc/systemd/system /usr/lib/systemd/system /lib/systemd/system -m
 dpkg -i "${DEB}"
 [[ "$(readlink -f "${WANTS}")" == "/usr/lib/systemd/system/${UNIT}" ]] || fail "reinstall disabled the service"
 
+# An administrator's disable survives an upgrade. Without systemd running,
+# `systemctl disable` amounts to removing the enable link.
+rm -f "${WANTS}"
+dpkg -i "${DEB}"
+[[ ! -e "${WANTS}" && ! -L "${WANTS}" ]] || fail "upgrade re-enabled a disabled service"
+ln -s "/usr/lib/systemd/system/${UNIT}" "${WANTS}"
+
+# With systemd running, an upgrade restarts an enabled service and leaves a
+# disabled, stopped one alone. A stand-in systemctl records the calls; it
+# reports the service enabled while its enable link exists, and never active.
+if [[ ! -d /run/systemd/system ]]; then
+  shim="$(mktemp -d)"
+  export SYSTEMCTL_LOG="${shim}/calls"
+  cat > "${shim}/systemctl" <<'SHIM'
+#!/bin/sh
+echo "$*" >> "${SYSTEMCTL_LOG}"
+case "$*" in
+  *--version*) echo "systemd 252 (252.0)" ;;
+  *is-enabled*)
+    if [ -e /etc/systemd/system/multi-user.target.wants/simaai-sentinel.service ]; then
+      echo enabled
+    else
+      echo disabled
+      exit 1
+    fi ;;
+  *is-active*) exit 3 ;;
+esac
+exit 0
+SHIM
+  chmod 0755 "${shim}/systemctl"
+  mkdir -p /run/systemd/system
+  started='(^| )(start|restart)( .*)? simaai-sentinel.service$'
+  # policy-rc.d, which Debian container images ship, forbids starting services.
+  policy=/usr/sbin/policy-rc.d
+  if [[ -e "${policy}" ]]; then
+    PATH="${shim}:${PATH}" dpkg -i "${DEB}"
+    if grep -qE "${started}" "${SYSTEMCTL_LOG}"; then
+      fail "upgrade ignored policy-rc.d: $(cat "${SYSTEMCTL_LOG}")"
+    fi
+    : > "${SYSTEMCTL_LOG}"
+    mv "${policy}" "${policy}.test-off"
+  fi
+  PATH="${shim}:${PATH}" dpkg -i "${DEB}"
+  grep -qE '(^| )restart( .*)? simaai-sentinel.service$' "${SYSTEMCTL_LOG}" ||
+    fail "upgrade did not restart the enabled service: $(cat "${SYSTEMCTL_LOG}")"
+  : > "${SYSTEMCTL_LOG}"
+  rm -f "${WANTS}"
+  PATH="${shim}:${PATH}" dpkg -i "${DEB}"
+  if grep -qE "${started}" "${SYSTEMCTL_LOG}"; then
+    fail "upgrade started a disabled service: $(cat "${SYSTEMCTL_LOG}")"
+  fi
+  ln -s "/usr/lib/systemd/system/${UNIT}" "${WANTS}"
+  if [[ -e "${policy}.test-off" ]]; then
+    mv "${policy}.test-off" "${policy}"
+  fi
+  rmdir /run/systemd/system
+  rm -rf "${shim}"
+  unset SYSTEMCTL_LOG
+fi
+
 dpkg -r simaai-sentinel
 [[ ! -e /usr/bin/simaai-sentinel ]] || fail "binary left after removal"
 [[ ! -e "${WANTS}" && ! -L "${WANTS}" ]] || fail "service still enabled after removal"

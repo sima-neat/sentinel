@@ -129,8 +129,11 @@ jobs:
           test -f "${debs[0]}"
           test "$(dpkg-deb -f "${debs[0]}" Package)" = simaai-sentinel
           test "$(dpkg-deb -f "${debs[0]}" Architecture)" = arm64
-          dpkg-deb --contents "${debs[0]}" | grep -q ' ./usr/bin/simaai-sentinel$'
-          dpkg-deb --contents "${debs[0]}" | grep -q ' ./usr/lib/systemd/system/simaai-sentinel.service$'
+          # Read the listing first: grep -q stops reading early, and pipefail
+          # would fail on dpkg-deb's broken pipe.
+          contents="$(dpkg-deb --contents "${debs[0]}")"
+          grep -q ' ./usr/bin/simaai-sentinel$' <<<"${contents}"
+          grep -q ' ./usr/lib/systemd/system/simaai-sentinel.service$' <<<"${contents}"
           file dist/sentinel/simaai-sentinel
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             expected_version="${GITHUB_REF_NAME#v}"

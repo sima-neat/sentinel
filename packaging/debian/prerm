@@ -1,6 +1,12 @@
 #!/bin/sh
 set -e
 
+UNIT=simaai-sentinel.service
+
 if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
-    systemctl stop simaai-sentinel.service || true
+    if command -v deb-systemd-invoke >/dev/null 2>&1; then
+        deb-systemd-invoke stop "$UNIT" || true
+    else
+        systemctl stop "$UNIT" || true
+    fi
 fi

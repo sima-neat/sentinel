@@ -11,12 +11,14 @@ if [ "$1" = configure ]; then
     # so leave it and its unit alone.
     legacy_bin=/usr/local/bin/simaai-sentinel
     legacy_unit=/etc/systemd/system/$UNIT
+    migrated=
     if [ -L "$legacy_bin" ]; then
         echo "simaai-sentinel: $legacy_bin is a symlink managed outside this package; leaving it and $legacy_unit in place." >&2
     else
         rm -f "$legacy_bin"
         if [ -f "$legacy_unit" ] && grep -q '^ExecStart=/usr/local/bin/simaai-sentinel ' "$legacy_unit"; then
             rm -f "$legacy_unit" "/etc/systemd/system/multi-user.target.wants/$UNIT"
+            migrated=1
         fi
     fi
 
@@ -27,14 +29,34 @@ if [ "$1" = configure ]; then
     fi
 
     if [ -d /run/systemd/system ]; then
-        systemctl daemon-reload
+        systemctl daemon-reload || true
     fi
+    # Enable the service on first install, and keep an administrator's
+    # disable on upgrade, as dh_installsystemd does.
     if command -v deb-systemd-helper >/dev/null 2>&1; then
-        deb-systemd-helper enable "$UNIT"
-    else
-        systemctl enable "$UNIT"
+        if deb-systemd-helper --quiet was-enabled "$UNIT"; then
+            deb-systemd-helper enable "$UNIT" >/dev/null || true
+        else
+            deb-systemd-helper update-state "$UNIT" >/dev/null || true
+        fi
+    elif [ -z "$2" ]; then
+        systemctl enable "$UNIT" || true
     fi
+
+    # Start it on first install and restart it on upgrade. deb-systemd-invoke
+    # asks policy-rc.d first and leaves a disabled or masked service alone.
+    # Replacing an install.sh copy restarts too, so the daemon it started
+    # stops running the old binary.
     if [ -d /run/systemd/system ]; then
-        systemctl restart "$UNIT"
+        if [ -n "$2" ] || [ -n "$migrated" ]; then
+            action=restart
+        else
+            action=start
+        fi
+        if command -v deb-systemd-invoke >/dev/null 2>&1; then
+            deb-systemd-invoke "$action" "$UNIT" || true
+        elif systemctl --quiet is-enabled "$UNIT"; then
+            systemctl "$action" "$UNIT" || true
+        fi
     fi
 fi
