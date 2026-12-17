@@ -83,6 +83,21 @@ jobs:
           fi
           echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
 
+      - name: Check the API contract is recorded for this release
+        run: |
+          set -euo pipefail
+          tag="${{ steps.tag.outputs.tag }}"
+          version="${tag#v}"
+          released="contract/v1/released/${version}"
+          if [[ ! -d "${released}" ]]; then
+            echo "Record the API contract for ${version} first: copy contract/v1/current to ${released} on main (see contract/README.md)." >&2
+            exit 1
+          fi
+          if ! diff -r contract/v1/current "${released}"; then
+            echo "${released} differs from contract/v1/current; record it again from the current files." >&2
+            exit 1
+          fi
+
       - name: Generate release notes from commits
         run: |
           set -euo pipefail

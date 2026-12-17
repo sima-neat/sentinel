@@ -1,0 +1,21 @@
+{
+  "body": {
+    "schema": 1,
+    "trace": {
+      "ended_at": null,
+      "id": "<string>",
+      "name": "contract-full",
+      "note": "contract test",
+      "sample_interval_ms": 2000,
+      "sentinel_version": "0.0.0-contract",
+      "started_at": "<string>",
+      "system": "<object>",
+      "tags": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  "request": "POST /v1/traces {\"name\":\"contract-full\",\"note\":\"contract test\",\"tags\":[\"a\",\"b\"]}",
+  "status": 200
+}

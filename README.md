@@ -82,6 +82,12 @@ The exported document includes metric definitions, the latest sample, recent
 sample history, process summaries, power status, and daemon errors. See
 [Reports and JSON export](docs/reports.md) for the schema and field semantics.
 
+## API compatibility
+
+The `/v1` API and metric keys follow the compatibility policy in
+[`contract/README.md`](contract/README.md). Tests fail when a change would
+remove, rename or retype anything a released version returned.
+
 ## Service
 
 ```bash

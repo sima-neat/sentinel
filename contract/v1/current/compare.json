@@ -1,0 +1,137 @@
+{
+  "body": {
+    "baseline_deltas_pct": {
+      "20261201T101000.000Z-baseline": {
+        "cpu_usage_pct": 0.0,
+        "power_current_watts": 0.0,
+        "power_rail_mla_watts": 0.0,
+        "rtsn_0": 0.0
+      },
+      "20261201T102000.000Z-candidate": {
+        "cpu_usage_pct": 80.0,
+        "power_current_watts": 10.81081081081081,
+        "power_rail_mla_watts": 0.0,
+        "rtsn_0": 0.0
+      }
+    },
+    "baseline_id": "20261201T101000.000Z-baseline",
+    "generated_at": "<string>",
+    "runs": [
+      {
+        "ended_at": "2026-12-01T10:10:05Z",
+        "id": "20261201T101000.000Z-baseline",
+        "name": "baseline",
+        "note": "before change",
+        "sample_interval_ms": 2000,
+        "sentinel_version": "0.0.0-contract",
+        "started_at": "2026-12-01T10:10:00Z",
+        "system": {
+          "architecture": "aarch64",
+          "device_tree_model": "SiMa.ai Modalix SoM 16Gig Board",
+          "sdk_release": "3.0.1"
+        },
+        "tags": [
+          "contract"
+        ]
+      },
+      {
+        "ended_at": "2026-12-01T10:20:05Z",
+        "id": "20261201T102000.000Z-candidate",
+        "name": "candidate",
+        "note": null,
+        "sample_interval_ms": 2000,
+        "sentinel_version": "0.0.0-contract",
+        "started_at": "2026-12-01T10:20:00Z",
+        "system": {
+          "architecture": "aarch64",
+          "device_tree_model": "SiMa.ai Modalix SoM 16Gig Board",
+          "sdk_release": "3.0.1"
+        },
+        "tags": []
+      }
+    ],
+    "schema": 1,
+    "summaries": {
+      "20261201T101000.000Z-baseline": {
+        "duration_ms": 4000,
+        "energy_joules": 37.0,
+        "metrics": {
+          "cpu_usage_pct": {
+            "count": 3,
+            "maximum": 15.0,
+            "mean": 12.5,
+            "median": 12.5,
+            "minimum": 10.0,
+            "p95": 15.0
+          },
+          "power_current_watts": {
+            "count": 3,
+            "maximum": 9.5,
+            "mean": 9.25,
+            "median": 9.25,
+            "minimum": 9.0,
+            "p95": 9.5
+          },
+          "power_rail_mla_watts": {
+            "count": 2,
+            "maximum": 2.75,
+            "mean": 2.625,
+            "median": 2.75,
+            "minimum": 2.5,
+            "p95": 2.75
+          },
+          "rtsn_0": {
+            "count": 3,
+            "maximum": 46.0,
+            "mean": 45.5,
+            "median": 45.5,
+            "minimum": 45.0,
+            "p95": 46.0
+          }
+        },
+        "samples": 3
+      },
+      "20261201T102000.000Z-candidate": {
+        "duration_ms": 4000,
+        "energy_joules": 41.0,
+        "metrics": {
+          "cpu_usage_pct": {
+            "count": 3,
+            "maximum": 25.0,
+            "mean": 22.5,
+            "median": 22.5,
+            "minimum": 20.0,
+            "p95": 25.0
+          },
+          "power_current_watts": {
+            "count": 3,
+            "maximum": 10.5,
+            "mean": 10.25,
+            "median": 10.25,
+            "minimum": 10.0,
+            "p95": 10.5
+          },
+          "power_rail_mla_watts": {
+            "count": 2,
+            "maximum": 2.75,
+            "mean": 2.625,
+            "median": 2.75,
+            "minimum": 2.5,
+            "p95": 2.75
+          },
+          "rtsn_0": {
+            "count": 3,
+            "maximum": 46.0,
+            "mean": 45.5,
+            "median": 45.5,
+            "minimum": 45.0,
+            "p95": 46.0
+          }
+        },
+        "samples": 3
+      }
+    }
+  },
+  "request": "GET /v1/compare?runs=baseline,candidate",
+  "status": 200
+}

@@ -1,0 +1,7 @@
+{
+  "body": {
+    "error": "<string>"
+  },
+  "request": "GET /v1/unknown",
+  "status": 404
+}

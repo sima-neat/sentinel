@@ -1,0 +1,7 @@
+{
+  "body": {
+    "error": "<string>"
+  },
+  "request": "POST /v1/traces/stop",
+  "status": 409
+}

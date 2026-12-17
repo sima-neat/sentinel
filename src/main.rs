@@ -1,5 +1,7 @@
 mod api;
 mod cache;
+#[cfg(test)]
+mod contract;
 mod daemon;
 mod model;
 mod peripherals;

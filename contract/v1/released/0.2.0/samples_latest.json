@@ -1,0 +1,18 @@
+{
+  "body": {
+    "sample": {
+      "timestamp": "2026-12-01T10:00:04Z",
+      "values": {
+        "cpu_usage_pct": 15.0,
+        "power_current_watts": 9.5,
+        "power_rail_mla_watts": 2.75,
+        "rtsn_0": 46.0
+      }
+    },
+    "schema": 1,
+    "updated_at": "2026-12-01T10:00:04Z",
+    "version": "0.0.0-contract"
+  },
+  "request": "GET /v1/samples/latest",
+  "status": 200
+}

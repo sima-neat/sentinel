@@ -1,0 +1,9 @@
+{
+  "body": {
+    "schema": 1,
+    "summary": null,
+    "trace": null
+  },
+  "request": "GET /v1/traces/active",
+  "status": 200
+}
