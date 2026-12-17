@@ -103,7 +103,7 @@ sample history, process summaries, power status, and daemon errors. See
 ## API compatibility
 
 The `/v1` API and metric keys follow the compatibility policy in
-[`contract/README.md`](contract/README.md). Tests fail when a change would
+[`contract/README.md`](https://github.com/sima-neat/sentinel/blob/main/contract/README.md). Tests fail when a change would
 remove, rename or retype anything a released version returned.
 
 ## Service
